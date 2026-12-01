@@ -38,7 +38,23 @@
   # física con los snapshots por ficha), así que /proveedor a secas caería en el
   # mismo 403 de carpeta-sin-índice. Las fichas /proveedor/<id> sí se sirven por
   # la regla de snapshot de dos segmentos (más abajo) o por la SPA.
-  RewriteRule ^(kit|tribu|proveedor)/?$ /index.html [L]
+  # `directorio` se suma a la lista: gen-landings.mjs crea dist/directorio/
+  # (carpeta fisica con las paginas por estado y tema), asi que /directorio a
+  # secas caeria en el 403 de carpeta-sin-indice y romperia el buscador de la
+  # SPA. Con esta regla /directorio sigue sirviendo la aplicacion.
+  RewriteRule ^(kit|tribu|proveedor|directorio)/?$ /index.html [L]
+
+  # SEO: paginas de busqueda por ESTADO y TEMA, generadas por
+  # scripts/gen-landings.mjs (dist/directorio/<estado>/<tema>.html y
+  # dist/directorio/<estado>/index.html). Son HTML autonomos con el contenido
+  # dentro del HTML: son las paginas que pueden competir por busquedas como
+  # "terapia de lenguaje en Queretaro", donde hoy no aparecemos. Si el archivo
+  # no existe, la ruta cae a la SPA por la regla general del final.
+  RewriteCond %{DOCUMENT_ROOT}/directorio/$1/$2.html -f
+  RewriteRule ^directorio/([^/]+)/([^/]+)/?$ /directorio/$1/$2.html [L]
+
+  RewriteCond %{DOCUMENT_ROOT}/directorio/$1/index.html -f
+  RewriteRule ^directorio/([^/]+)/?$ /directorio/$1/index.html [L]
 
   # IMPORTANTE: si falta un archivo dentro de /assets/ (p. ej. un chunk con hash
   # viejo tras un nuevo despliegue), devolver un 404 REAL en vez de index.html.
