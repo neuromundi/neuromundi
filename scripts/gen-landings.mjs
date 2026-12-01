@@ -38,79 +38,157 @@ const SB_KEY = process.env.VITE_SUPABASE_ANON_KEY;
 // Los TEMAS son las busquedas que la gente escribe de verdad, no nuestra
 // taxonomia interna. Cada uno dice que fichas lo cumplen.
 // ---------------------------------------------------------------------------
+// Cada tema se nombra en la lengua y con los terminos de CADA mercado: en
+// Espana se dice logopedia, en Portugal terapia da fala y en Brasil
+// fonoaudiologia. La clave 'es' es Mexico y es la que ya esta publicada: sus
+// slugs NO se tocan, porque ya estan en el sitemap y en Google.
 const TEMAS = [
-  { slug: 'terapia-de-lenguaje', nombre: 'Terapia de lenguaje',
-    busca: 'Terapia de lenguaje y comunicación',
-    ok: f => f.profession === 'logopedia' || tiene(f.specialties, 'lenguaje') || tiene(f.intervention_areas, 'lenguaje_habla') },
-  { slug: 'autismo', nombre: 'Autismo (TEA)',
-    busca: 'Atención del espectro autista',
-    ok: f => tiene(f.specialties, 'tea') },
-  { slug: 'tdah', nombre: 'TDAH',
-    busca: 'Atención del TDAH',
-    ok: f => tiene(f.specialties, 'tdah') },
-  { slug: 'neurologia-pediatrica', nombre: 'Neurología pediátrica',
-    busca: 'Neurología infantil',
-    ok: f => f.profession === 'neuropediatria' },
-  { slug: 'neurologia', nombre: 'Neurología',
-    busca: 'Neurología',
-    ok: f => f.profession === 'neurologia' },
-  { slug: 'neuropsicologia', nombre: 'Neuropsicología',
-    busca: 'Evaluación y rehabilitación neuropsicológica',
-    ok: f => f.profession === 'neuropsicologia' || tiene(f.intervention_areas, 'rehabilitacion_cognitiva') },
-  { slug: 'terapia-ocupacional', nombre: 'Terapia ocupacional',
-    busca: 'Terapia ocupacional e integración sensorial',
-    ok: f => f.profession === 'terapia_ocupacional' || tiene(f.intervention_areas, 'integracion_sensorial') || tiene(f.specialties, 'sensorial') },
-  { slug: 'educacion-especial', nombre: 'Educación especial',
-    busca: 'Educación especial y apoyo al aprendizaje',
-    ok: f => f.profession === 'educacion_especial' || tiene(f.specialties, 'aprendizaje') },
-  { slug: 'escuelas-inclusivas', nombre: 'Escuelas inclusivas',
-    busca: 'Escuelas y centros con educación inclusiva',
-    ok: f => f.provider_type === 'school' || tiene(f.intervention_areas, 'educacion_inclusiva') },
-  { slug: 'estimulacion-temprana', nombre: 'Estimulación temprana',
-    busca: 'Estimulación temprana',
-    ok: f => tiene(f.specialties, 'estimulacion_temprana') || tiene(f.intervention_areas, 'estimulacion_temprana') },
-  { slug: 'sindrome-de-down', nombre: 'Síndrome de Down',
-    busca: 'Atención en síndrome de Down',
-    ok: f => tiene(f.specialties, 'sindrome_down') },
-  { slug: 'paralisis-cerebral', nombre: 'Parálisis cerebral',
-    busca: 'Atención y rehabilitación en parálisis cerebral',
-    ok: f => tiene(f.specialties, 'paralisis_cerebral') || tiene(f.intervention_areas, 'neurorrehabilitacion_motora') },
-  { slug: 'epilepsia', nombre: 'Epilepsia',
-    busca: 'Diagnóstico y manejo de la epilepsia',
-    ok: f => tiene(f.intervention_areas, 'manejo_epilepsia') },
-  { slug: 'psicologia-infantil', nombre: 'Psicología infantil',
-    busca: 'Psicología y paidopsiquiatría',
-    ok: f => f.profession === 'psicologia_clinica' || f.profession === 'paidopsiquiatria' || f.profession === 'psiquiatria' },
-  { slug: 'fisioterapia-y-rehabilitacion', nombre: 'Fisioterapia y rehabilitación',
-    busca: 'Fisioterapia y rehabilitación neurológica',
-    ok: f => f.profession === 'fisioterapia' || tiene(f.intervention_areas, 'hidroterapia') || tiene(f.intervention_areas, 'motricidad') },
-  { slug: 'terapias-con-animales', nombre: 'Terapias asistidas con animales',
-    busca: 'Equinoterapia y terapias asistidas con animales',
-    ok: f => f.profession === 'taa_equinoterapia' },
-  { slug: 'organizaciones-civiles', nombre: 'Organizaciones civiles',
-    busca: 'Asociaciones y organizaciones de la sociedad civil',
-    ok: f => f.provider_type === 'ngo' },
+  { ok: f => f.profession === 'logopedia' || tiene(f.specialties, 'lenguaje') || tiene(f.intervention_areas, 'lenguaje_habla'),
+    es:    { slug: 'terapia-de-lenguaje', nombre: 'Terapia de lenguaje', busca: 'Terapia de lenguaje y comunicación' },
+    'es-ES': { slug: 'logopedia', nombre: 'Logopedia', busca: 'Logopedia y terapia del lenguaje' },
+    'pt-PT': { slug: 'terapia-da-fala', nombre: 'Terapia da fala', busca: 'Terapia da fala e da comunicação' },
+    'pt-BR': { slug: 'fonoaudiologia', nombre: 'Fonoaudiologia', busca: 'Fonoaudiologia e terapia da linguagem' } },
+
+  { ok: f => tiene(f.specialties, 'tea'),
+    es:    { slug: 'autismo', nombre: 'Autismo (TEA)', busca: 'Atención del espectro autista' },
+    'es-ES': { slug: 'autismo', nombre: 'Autismo (TEA)', busca: 'Atención del trastorno del espectro autista' },
+    'pt-PT': { slug: 'autismo', nombre: 'Autismo (PEA)', busca: 'Apoio na perturbação do espectro do autismo' },
+    'pt-BR': { slug: 'autismo', nombre: 'Autismo (TEA)', busca: 'Atendimento do transtorno do espectro autista' } },
+
+  { ok: f => tiene(f.specialties, 'tdah'),
+    es:    { slug: 'tdah', nombre: 'TDAH', busca: 'Atención del TDAH' },
+    'pt-PT': { slug: 'phda', nombre: 'PHDA', busca: 'Apoio na perturbação de hiperatividade e défice de atenção' },
+    'pt-BR': { slug: 'tdah', nombre: 'TDAH', busca: 'Atendimento do TDAH' } },
+
+  { ok: f => f.profession === 'neuropediatria',
+    es:    { slug: 'neurologia-pediatrica', nombre: 'Neurología pediátrica', busca: 'Neurología infantil' },
+    'pt-PT': { slug: 'neurologia-pediatrica', nombre: 'Neurologia pediátrica', busca: 'Neurologia infantil' },
+    'pt-BR': { slug: 'neurologia-pediatrica', nombre: 'Neurologia pediátrica', busca: 'Neurologia infantil' } },
+
+  { ok: f => f.profession === 'neurologia',
+    es:    { slug: 'neurologia', nombre: 'Neurología', busca: 'Neurología' },
+    'pt-PT': { slug: 'neurologia', nombre: 'Neurologia', busca: 'Neurologia' },
+    'pt-BR': { slug: 'neurologia', nombre: 'Neurologia', busca: 'Neurologia' } },
+
+  { ok: f => f.profession === 'neuropsicologia' || tiene(f.intervention_areas, 'rehabilitacion_cognitiva'),
+    es:    { slug: 'neuropsicologia', nombre: 'Neuropsicología', busca: 'Evaluación y rehabilitación neuropsicológica' },
+    'pt-PT': { slug: 'neuropsicologia', nombre: 'Neuropsicologia', busca: 'Avaliação e reabilitação neuropsicológica' },
+    'pt-BR': { slug: 'neuropsicologia', nombre: 'Neuropsicologia', busca: 'Avaliação e reabilitação neuropsicológica' } },
+
+  { ok: f => f.profession === 'terapia_ocupacional' || tiene(f.intervention_areas, 'integracion_sensorial') || tiene(f.specialties, 'sensorial'),
+    es:    { slug: 'terapia-ocupacional', nombre: 'Terapia ocupacional', busca: 'Terapia ocupacional e integración sensorial' },
+    'pt-PT': { slug: 'terapia-ocupacional', nombre: 'Terapia ocupacional', busca: 'Terapia ocupacional e integração sensorial' },
+    'pt-BR': { slug: 'terapia-ocupacional', nombre: 'Terapia ocupacional', busca: 'Terapia ocupacional e integração sensorial' } },
+
+  { ok: f => f.profession === 'educacion_especial' || tiene(f.specialties, 'aprendizaje'),
+    es:    { slug: 'educacion-especial', nombre: 'Educación especial', busca: 'Educación especial y apoyo al aprendizaje' },
+    'es-ES': { slug: 'pedagogia-terapeutica', nombre: 'Pedagogía terapéutica', busca: 'Pedagogía terapéutica y apoyo al aprendizaje' },
+    'pt-PT': { slug: 'educacao-especial', nombre: 'Educação especial', busca: 'Educação especial e apoio à aprendizagem' },
+    'pt-BR': { slug: 'educacao-especial', nombre: 'Educação especial', busca: 'Educação especial e apoio à aprendizagem' } },
+
+  { ok: f => f.provider_type === 'school' || tiene(f.intervention_areas, 'educacion_inclusiva'),
+    es:    { slug: 'escuelas-inclusivas', nombre: 'Escuelas inclusivas', busca: 'Escuelas y centros con educación inclusiva' },
+    'es-ES': { slug: 'colegios-inclusivos', nombre: 'Colegios inclusivos', busca: 'Colegios y centros con educación inclusiva' },
+    'pt-PT': { slug: 'escolas-inclusivas', nombre: 'Escolas inclusivas', busca: 'Escolas e centros com educação inclusiva' },
+    'pt-BR': { slug: 'escolas-inclusivas', nombre: 'Escolas inclusivas', busca: 'Escolas e centros com educação inclusiva' } },
+
+  { ok: f => tiene(f.specialties, 'estimulacion_temprana') || tiene(f.intervention_areas, 'estimulacion_temprana'),
+    es:    { slug: 'estimulacion-temprana', nombre: 'Estimulación temprana', busca: 'Estimulación temprana' },
+    'es-ES': { slug: 'atencion-temprana', nombre: 'Atención temprana', busca: 'Atención temprana infantil' },
+    'pt-PT': { slug: 'intervencao-precoce', nombre: 'Intervenção precoce', busca: 'Intervenção precoce na infância' },
+    'pt-BR': { slug: 'estimulacao-precoce', nombre: 'Estimulação precoce', busca: 'Estimulação precoce na infância' } },
+
+  { ok: f => tiene(f.specialties, 'sindrome_down'),
+    es:    { slug: 'sindrome-de-down', nombre: 'Síndrome de Down', busca: 'Atención en síndrome de Down' },
+    'pt-PT': { slug: 'sindrome-de-down', nombre: 'Síndrome de Down', busca: 'Apoio na síndrome de Down' },
+    'pt-BR': { slug: 'sindrome-de-down', nombre: 'Síndrome de Down', busca: 'Atendimento na síndrome de Down' } },
+
+  { ok: f => tiene(f.specialties, 'paralisis_cerebral') || tiene(f.intervention_areas, 'neurorrehabilitacion_motora'),
+    es:    { slug: 'paralisis-cerebral', nombre: 'Parálisis cerebral', busca: 'Atención y rehabilitación en parálisis cerebral' },
+    'pt-PT': { slug: 'paralisia-cerebral', nombre: 'Paralisia cerebral', busca: 'Apoio e reabilitação na paralisia cerebral' },
+    'pt-BR': { slug: 'paralisia-cerebral', nombre: 'Paralisia cerebral', busca: 'Atendimento e reabilitação na paralisia cerebral' } },
+
+  { ok: f => tiene(f.intervention_areas, 'manejo_epilepsia'),
+    es:    { slug: 'epilepsia', nombre: 'Epilepsia', busca: 'Diagnóstico y manejo de la epilepsia' },
+    'pt-PT': { slug: 'epilepsia', nombre: 'Epilepsia', busca: 'Diagnóstico e acompanhamento da epilepsia' },
+    'pt-BR': { slug: 'epilepsia', nombre: 'Epilepsia', busca: 'Diagnóstico e acompanhamento da epilepsia' } },
+
+  { ok: f => f.profession === 'psicologia_clinica' || f.profession === 'paidopsiquiatria' || f.profession === 'psiquiatria',
+    es:    { slug: 'psicologia-infantil', nombre: 'Psicología infantil', busca: 'Psicología y paidopsiquiatría' },
+    'pt-PT': { slug: 'psicologia-infantil', nombre: 'Psicologia infantil', busca: 'Psicologia e pedopsiquiatria' },
+    'pt-BR': { slug: 'psicologia-infantil', nombre: 'Psicologia infantil', busca: 'Psicologia e psiquiatria infantil' } },
+
+  { ok: f => f.profession === 'fisioterapia' || tiene(f.intervention_areas, 'hidroterapia') || tiene(f.intervention_areas, 'motricidad'),
+    es:    { slug: 'fisioterapia-y-rehabilitacion', nombre: 'Fisioterapia y rehabilitación', busca: 'Fisioterapia y rehabilitación neurológica' },
+    'pt-PT': { slug: 'fisioterapia-e-reabilitacao', nombre: 'Fisioterapia e reabilitação', busca: 'Fisioterapia e reabilitação neurológica' },
+    'pt-BR': { slug: 'fisioterapia-e-reabilitacao', nombre: 'Fisioterapia e reabilitação', busca: 'Fisioterapia e reabilitação neurológica' } },
+
+  { ok: f => f.profession === 'taa_equinoterapia',
+    es:    { slug: 'terapias-con-animales', nombre: 'Terapias asistidas con animales', busca: 'Equinoterapia y terapias asistidas con animales' },
+    'pt-PT': { slug: 'terapias-com-animais', nombre: 'Terapias assistidas por animais', busca: 'Hipoterapia e terapias assistidas por animais' },
+    'pt-BR': { slug: 'terapias-com-animais', nombre: 'Terapias assistidas por animais', busca: 'Equoterapia e terapias assistidas por animais' } },
+
+  // Estos dos salen del TIPO de prestador, no de la clasificacion fina. Son los
+  // unicos que funcionan en Espana, Portugal y Brasil, donde las 564 fichas
+  // estan sin clasificar (sin profesion, sin especialidad y sin area).
+  { ok: f => f.provider_type === 'clinic',
+    es:    { slug: 'clinicas-y-centros', nombre: 'Clínicas y centros', busca: 'Clínicas y centros de atención' },
+    'pt-PT': { slug: 'clinicas-e-centros', nombre: 'Clínicas e centros', busca: 'Clínicas e centros de atendimento' },
+    'pt-BR': { slug: 'clinicas-e-centros', nombre: 'Clínicas e centros', busca: 'Clínicas e centros de atendimento' } },
+
+  { ok: f => f.provider_type === 'service_provider',
+    es:    { slug: 'profesionales', nombre: 'Profesionales independientes', busca: 'Profesionales que atienden por cuenta propia' },
+    'pt-PT': { slug: 'profissionais', nombre: 'Profissionais independentes', busca: 'Profissionais em nome individual' },
+    'pt-BR': { slug: 'profissionais', nombre: 'Profissionais independentes', busca: 'Profissionais autônomos' } },
+
+  { ok: f => f.provider_type === 'ngo',
+    es:    { slug: 'organizaciones-civiles', nombre: 'Organizaciones civiles', busca: 'Asociaciones y organizaciones de la sociedad civil' },
+    'es-ES': { slug: 'asociaciones', nombre: 'Asociaciones', busca: 'Asociaciones y entidades sin ánimo de lucro' },
+    'pt-PT': { slug: 'associacoes', nombre: 'Associações', busca: 'Associações e organizações sem fins lucrativos' },
+    'pt-BR': { slug: 'associacoes', nombre: 'Associações', busca: 'Associações e organizações sem fins lucrativos' } },
 ];
+
+// Mercados. Mexico se agrupa por ESTADO (asi esta publicado y asi se queda);
+// Espana y Portugal no tienen estado en ninguna ficha y Brasil casi tampoco,
+// asi que esos tres se agrupan por PAIS.
+const MERCADOS = [
+  { pais: 'México',   modo: 'estado', lang: 'es',    htmlLang: 'es' },
+  { pais: 'España',   modo: 'pais',   lang: 'es-ES', htmlLang: 'es', zona: 'espana',   titulo: 'España' },
+  { pais: 'Portugal', modo: 'pais',   lang: 'pt-PT', htmlLang: 'pt', zona: 'portugal', titulo: 'Portugal' },
+  { pais: 'Brasil',   modo: 'pais',   lang: 'pt-BR', htmlLang: 'pt', zona: 'brasil',   titulo: 'Brasil' },
+];
+
+// Los textos fijos de la pagina, por lengua.
+const T = {
+  es: { directorio: 'Directorio', completo: 'Buscar en el directorio completo',
+        porEsp: 'Por especialidad en', otrasZonas: 'Otros estados', otrasEsp: 'Otras especialidades en',
+        enOtras: 'en otros estados', opciones: 'opciones', perfiles: 'perfiles del directorio de Neuromundi',
+        pie: 'Neuromundi es la comunidad global de neurodesarrollo, neurodivergencias y afecciones neurológicas. ¿Es suyo alguno de estos perfiles? Puede reclamarlo y completarlo desde',
+        elDir: 'el directorio', enc: 'Especialistas y servicios en', h1zona: 'Neurodesarrollo y neurodivergencias en' },
+  pt: { directorio: 'Diretório', completo: 'Pesquisar no diretório completo',
+        porEsp: 'Por especialidade em', otrasZonas: 'Outros países', otrasEsp: 'Outras especialidades em',
+        enOtras: 'noutros países', opciones: 'opções', perfiles: 'perfis do diretório da Neuromundi',
+        pie: 'A Neuromundi é a comunidade global de neurodesenvolvimento, neurodivergências e afeções neurológicas. Algum destes perfis é seu? Pode reclamá-lo e completá-lo a partir d',
+        elDir: 'o diretório', enc: 'Especialistas e serviços em', h1zona: 'Neurodesenvolvimento e neurodivergências em' },
+};
 
 const tiene = (arr, v) => Array.isArray(arr) && arr.includes(v);
 
 function slug(s) {
   return String(s || '')
-    .normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 }
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = s => esc(s).replace(/"/g, '&quot;');
+const nombreDe = f => (f.business_name || [f.title_prefix, f.full_name].filter(Boolean).join(' ') || '').trim();
 
-function nombreDe(f) {
-  return (f.business_name || [f.title_prefix, f.full_name].filter(Boolean).join(' ') || '').trim();
-}
+// Nombre, slug y descripcion del tema en el mercado que toque, con respaldo al
+// castellano de Mexico si ese mercado no lo traduce.
+const temaEn = (tema, lang) => tema[lang] || tema.es;
 
-// ---------------------------------------------------------------------------
-// La pagina. Autonoma, ligera y con el contenido en el HTML.
-// ---------------------------------------------------------------------------
-function pagina({ title, desc, canonical, h1, entradilla, fichas, enlaces, migas }) {
-  const items = fichas.map((f, i) => {
+function pagina({ htmlLang, t, title, desc, canonical, h1, entradilla, fichas, enlaces, migas }) {
+  const items = fichas.map(f => {
     const n = nombreDe(f);
     const donde = [f.city, f.state].filter(Boolean).join(', ');
     const que = f.services_offered ? String(f.services_offered).replace(/\s+/g, ' ').trim().slice(0, 160) : '';
@@ -122,9 +200,7 @@ function pagina({ title, desc, canonical, h1, entradilla, fichas, enlaces, migas
   }).join('\n');
 
   const ld = {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: h1,
+    '@context': 'https://schema.org', '@type': 'ItemList', name: h1,
     numberOfItems: fichas.length,
     itemListElement: fichas.slice(0, 100).map((f, i) => ({
       '@type': 'ListItem', position: i + 1, name: nombreDe(f), url: `${ORIGIN}/proveedor/${f.id}`,
@@ -132,7 +208,7 @@ function pagina({ title, desc, canonical, h1, entradilla, fichas, enlaces, migas
   };
 
   return `<!doctype html>
-<html lang="es">
+<html lang="${htmlLang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -178,13 +254,9 @@ footer a{color:var(--az)}
   <ul class="l">
 ${items}
   </ul>
-  <a class="cta" href="${ORIGIN}/directorio">Buscar en el directorio completo</a>
+  <a class="cta" href="${ORIGIN}/directorio">${esc(t.completo)}</a>
   ${enlaces}
-  <footer>
-    <p>Neuromundi es la comunidad global de neurodesarrollo, neurodivergencias y afecciones neurológicas.
-    ¿Es suyo alguno de estos perfiles? Puede reclamarlo y completarlo desde
-    <a href="${ORIGIN}/directorio">el directorio</a>.</p>
-  </footer>
+  <footer><p>${esc(t.pie)} <a href="${ORIGIN}/directorio">${esc(t.elDir)}</a>.</p></footer>
 </main>
 </body>
 </html>
@@ -194,8 +266,7 @@ ${items}
 function bloqueEnlaces(titulo, pares) {
   if (!pares.length) return '';
   return `<section class="o"><h2>${esc(titulo)}</h2>\n` +
-    pares.map(([t, u]) => `    <a href="${escAttr(u)}">${esc(t)}</a>`).join('\n') +
-    `\n  </section>`;
+    pares.map(([tt, u]) => `    <a href="${escAttr(u)}">${esc(tt)}</a>`).join('\n') + `\n  </section>`;
 }
 
 async function traer(pais) {
@@ -216,113 +287,107 @@ async function traer(pais) {
 
 async function main() {
   if (!SB_URL || !SB_KEY) {
-    console.warn('[gen-landings] Sin VITE_SUPABASE_URL/ANON_KEY: se omiten las páginas por estado y tema.');
+    console.warn('[gen-landings] Sin VITE_SUPABASE_URL/ANON_KEY: se omiten las páginas por zona y tema.');
     return;
   }
-  if (!existsSync(DIST)) {
-    console.warn('[gen-landings] No existe dist/: se omite.');
-    return;
-  }
-
-  const fichas = await traer('México');
-  console.log(`[gen-landings] ${fichas.length} fichas de México leídas.`);
-
-  // Agrupa por estado
-  const porEstado = new Map();
-  for (const f of fichas) {
-    const e = (f.state || '').trim();
-    if (!e) continue;
-    if (!porEstado.has(e)) porEstado.set(e, []);
-    porEstado.get(e).push(f);
-  }
+  if (!existsSync(DIST)) { console.warn('[gen-landings] No existe dist/: se omite.'); return; }
 
   const urls = [];
   let paginas = 0;
 
-  // Indice de estados que si tienen pagina
-  const estadosConPagina = [...porEstado.entries()]
-    .filter(([, arr]) => arr.length >= MINIMO)
-    .sort((a, b) => b[1].length - a[1].length);
+  for (const mercado of MERCADOS) {
+    const t = T[mercado.lang.slice(0, 2)] || T.es;
+    const fichas = await traer(mercado.pais);
+    console.log(`[gen-landings] ${mercado.pais}: ${fichas.length} fichas.`);
 
-  for (const [estado, arrEstado] of estadosConPagina) {
-    const eSlug = slug(estado);
-    const dirEstado = join(DIST, 'directorio', eSlug);
-    mkdirSync(dirEstado, { recursive: true });
+    // Zonas: por estado (México) o una sola por país (España, Portugal, Brasil).
+    const zonas = new Map();
+    if (mercado.modo === 'estado') {
+      for (const f of fichas) {
+        const e = (f.state || '').trim();
+        if (!e) continue;
+        if (!zonas.has(e)) zonas.set(e, []);
+        zonas.get(e).push(f);
+      }
+    } else {
+      zonas.set(mercado.titulo || mercado.pais, fichas);
+    }
 
-    // Que temas tienen suficientes fichas en este estado
-    const temasVivos = TEMAS
-      .map(t => ({ t, lista: arrEstado.filter(t.ok) }))
-      .filter(x => x.lista.length >= MINIMO);
+    const vivas = [...zonas.entries()]
+      .filter(([, arr]) => arr.length >= MINIMO)
+      .sort((a, b) => b[1].length - a[1].length)
+      .map(([nombre, arr]) => ({
+        nombre, arr,
+        slug: mercado.modo === 'estado' ? slug(nombre) : (mercado.zona || slug(nombre)),
+      }));
 
-    // --- Página del estado -------------------------------------------------
-    const otrosEstados = estadosConPagina
-      .filter(([e2]) => e2 !== estado).slice(0, 12)
-      .map(([e2]) => [e2, `${ORIGIN}/directorio/${slug(e2)}`]);
+    for (const zona of vivas) {
+      const dirZona = join(DIST, 'directorio', zona.slug);
+      mkdirSync(dirZona, { recursive: true });
 
-    const enlacesEstado =
-      bloqueEnlaces('Por especialidad en ' + estado,
-        temasVivos.map(x => [`${x.t.nombre} (${x.lista.length})`, `${ORIGIN}/directorio/${eSlug}/${x.t.slug}`])) +
-      bloqueEnlaces('Otros estados', otrosEstados);
+      const temasVivos = TEMAS
+        .map(tema => ({ tema, info: temaEn(tema, mercado.lang), lista: zona.arr.filter(tema.ok) }))
+        .filter(x => x.lista.length >= MINIMO);
 
-    const titEstado = `Especialistas y servicios en ${estado} | Neuromundi`;
-    const descEstado = `${arrEstado.length} especialistas, clínicas, escuelas inclusivas y organizaciones de neurodesarrollo, neurodivergencias y afecciones neurológicas en ${estado}, México.`;
-    writeFileSync(join(dirEstado, 'index.html'), pagina({
-      title: titEstado, desc: descEstado,
-      canonical: `${ORIGIN}/directorio/${eSlug}`,
-      h1: `Neurodesarrollo y neurodivergencias en ${estado}`,
-      entradilla: `${arrEstado.length} perfiles del directorio de Neuromundi en ${estado}. Elija una especialidad o revise la lista completa.`,
-      fichas: arrEstado.slice(0, 60),
-      enlaces: enlacesEstado,
-      migas: `<a href="${ORIGIN}/directorio">Directorio</a> › ${esc(estado)}`,
-    }), 'utf8');
-    urls.push(`${ORIGIN}/directorio/${eSlug}`);
-    paginas++;
+      const otrasZonas = vivas.filter(z => z.slug !== zona.slug).slice(0, 12)
+        .map(z => [z.nombre, `${ORIGIN}/directorio/${z.slug}`]);
 
-    // --- Una página por tema ----------------------------------------------
-    for (const { t, lista } of temasVivos) {
-      const otrosTemas = temasVivos.filter(x => x.t.slug !== t.slug)
-        .map(x => [x.t.nombre, `${ORIGIN}/directorio/${eSlug}/${x.t.slug}`]);
-      // El mismo tema en otros estados: enlace util y rastreo entre estados
-      const mismoTemaOtros = estadosConPagina
-        .filter(([e2, a2]) => e2 !== estado && a2.filter(t.ok).length >= MINIMO)
-        .slice(0, 10)
-        .map(([e2]) => [`${t.nombre} en ${e2}`, `${ORIGIN}/directorio/${slug(e2)}/${t.slug}`]);
-
-      const title = `${t.nombre} en ${estado} — ${lista.length} opciones | Neuromundi`;
-      const desc = `${lista.length} opciones de ${t.nombre.toLowerCase()} en ${estado}: ${t.busca.toLowerCase()}. Directorio verificado de Neuromundi.`;
-      writeFileSync(join(dirEstado, `${t.slug}.html`), pagina({
-        title, desc,
-        canonical: `${ORIGIN}/directorio/${eSlug}/${t.slug}`,
-        h1: `${t.nombre} en ${estado}`,
-        entradilla: `${t.busca} en ${estado}. ${lista.length} perfiles del directorio de Neuromundi.`,
-        fichas: lista.slice(0, 100),
-        enlaces: bloqueEnlaces(`Otras especialidades en ${estado}`, otrosTemas) +
-                 bloqueEnlaces(`${t.nombre} en otros estados`, mismoTemaOtros),
-        migas: `<a href="${ORIGIN}/directorio">Directorio</a> › <a href="${ORIGIN}/directorio/${eSlug}">${esc(estado)}</a> › ${esc(t.nombre)}`,
+      // --- Página de la zona ---------------------------------------------
+      writeFileSync(join(dirZona, 'index.html'), pagina({
+        htmlLang: mercado.htmlLang, t,
+        title: `${t.enc} ${zona.nombre} | Neuromundi`,
+        desc: `${zona.arr.length} ${t.perfiles} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre}.`,
+        canonical: `${ORIGIN}/directorio/${zona.slug}`,
+        h1: `${t.h1zona} ${zona.nombre}`,
+        entradilla: `${zona.arr.length} ${t.perfiles}.`,
+        fichas: zona.arr.slice(0, 60),
+        enlaces:
+          bloqueEnlaces(`${t.porEsp} ${zona.nombre}`,
+            temasVivos.map(x => [`${x.info.nombre} (${x.lista.length})`, `${ORIGIN}/directorio/${zona.slug}/${x.info.slug}`])) +
+          bloqueEnlaces(t.otrasZonas, otrasZonas),
+        migas: `<a href="${ORIGIN}/directorio">${esc(t.directorio)}</a> › ${esc(zona.nombre)}`,
       }), 'utf8');
-      urls.push(`${ORIGIN}/directorio/${eSlug}/${t.slug}`);
+      urls.push(`${ORIGIN}/directorio/${zona.slug}`);
       paginas++;
+
+      // --- Una página por tema -------------------------------------------
+      for (const { tema, info, lista } of temasVivos) {
+        const otrosTemas = temasVivos.filter(x => x.info.slug !== info.slug)
+          .map(x => [x.info.nombre, `${ORIGIN}/directorio/${zona.slug}/${x.info.slug}`]);
+        const mismoTema = vivas.filter(z => z.slug !== zona.slug && z.arr.filter(tema.ok).length >= MINIMO)
+          .slice(0, 10)
+          .map(z => [`${info.nombre} — ${z.nombre}`, `${ORIGIN}/directorio/${z.slug}/${temaEn(tema, mercado.lang).slug}`]);
+
+        writeFileSync(join(dirZona, `${info.slug}.html`), pagina({
+          htmlLang: mercado.htmlLang, t,
+          title: `${info.nombre} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre} — ${lista.length} ${t.opciones} | Neuromundi`,
+          desc: `${lista.length} ${t.opciones}: ${info.busca} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre}. Neuromundi.`,
+          canonical: `${ORIGIN}/directorio/${zona.slug}/${info.slug}`,
+          h1: `${info.nombre} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre}`,
+          entradilla: `${info.busca}. ${lista.length} ${t.perfiles}.`,
+          fichas: lista.slice(0, 100),
+          enlaces: bloqueEnlaces(`${t.otrasEsp} ${zona.nombre}`, otrosTemas) +
+                   bloqueEnlaces(`${info.nombre} ${t.enOtras}`, mismoTema),
+          migas: `<a href="${ORIGIN}/directorio">${esc(t.directorio)}</a> › <a href="${ORIGIN}/directorio/${zona.slug}">${esc(zona.nombre)}</a> › ${esc(info.nombre)}`,
+        }), 'utf8');
+        urls.push(`${ORIGIN}/directorio/${zona.slug}/${info.slug}`);
+        paginas++;
+      }
     }
   }
 
-  // --- Sitemap: se añaden al que ya existe ---------------------------------
   const smPath = join(DIST, 'sitemap.xml');
   if (existsSync(smPath)) {
     const sm = readFileSync(smPath, 'utf8');
-    const nuevas = urls
-      .map(u => `  <url><loc>${u}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`)
-      .join('\n');
+    const nuevas = urls.map(u => `  <url><loc>${u}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`).join('\n');
     writeFileSync(smPath, sm.replace('</urlset>', `${nuevas}\n</urlset>`), 'utf8');
     console.log(`[gen-landings] ${urls.length} direcciones añadidas a dist/sitemap.xml`);
   } else {
     console.warn('[gen-landings] No se encontró dist/sitemap.xml: no se añadieron las direcciones.');
   }
-
   console.log(`[gen-landings] ${paginas} páginas generadas en dist/directorio/`);
 }
 
-try {
-  await main();
-} catch (e) {
-  console.warn('[gen-landings] AVISO: no se generaron las páginas por estado y tema:', e?.message ?? e);
+try { await main(); } catch (e) {
+  console.warn('[gen-landings] AVISO: no se generaron las páginas por zona y tema:', e?.message ?? e);
 }

@@ -42,6 +42,14 @@
   # (carpeta fisica con las paginas por estado y tema), asi que /directorio a
   # secas caeria en el 403 de carpeta-sin-indice y romperia el buscador de la
   # SPA. Con esta regla /directorio sigue sirviendo la aplicacion.
+  # /directorio TIENE snapshot propio (dist/directorio.html, con su titulo y su
+  # canonica). Como ahora existe la carpeta fisica dist/directorio/, la regla
+  # generica de un solo segmento (mas abajo) lo saltaria por su condicion !-d
+  # y Googlebot recibiria la PORTADA para /directorio, es decir, un duplicado
+  # de la raiz. Por eso se sirve el snapshot aqui, y solo si no existe se cae
+  # a la SPA.
+  RewriteCond %{DOCUMENT_ROOT}/$1.html -f
+  RewriteRule ^(kit|tribu|proveedor|directorio)/?$ /$1.html [L]
   RewriteRule ^(kit|tribu|proveedor|directorio)/?$ /index.html [L]
 
   # SEO: paginas de busqueda por ESTADO y TEMA, generadas por
