@@ -152,10 +152,10 @@ const TEMAS = [
 // Espana y Portugal no tienen estado en ninguna ficha y Brasil casi tampoco,
 // asi que esos tres se agrupan por PAIS.
 const MERCADOS = [
-  { pais: 'México',   modo: 'estado', lang: 'es',    htmlLang: 'es' },
-  { pais: 'España',   modo: 'pais',   lang: 'es-ES', htmlLang: 'es', zona: 'espana',   titulo: 'España' },
-  { pais: 'Portugal', modo: 'pais',   lang: 'pt-PT', htmlLang: 'pt', zona: 'portugal', titulo: 'Portugal' },
-  { pais: 'Brasil',   modo: 'pais',   lang: 'pt-BR', htmlLang: 'pt', zona: 'brasil',   titulo: 'Brasil' },
+  { pais: 'México',   modo: 'estado', lang: 'es',    htmlLang: 'es', prep: 'en' },
+  { pais: 'España',   modo: 'pais',   lang: 'es-ES', htmlLang: 'es', zona: 'espana',   titulo: 'España',  prep: 'en' },
+  { pais: 'Portugal', modo: 'pais',   lang: 'pt-PT', htmlLang: 'pt', zona: 'portugal', titulo: 'Portugal', prep: 'em' },
+  { pais: 'Brasil',   modo: 'pais',   lang: 'pt-BR', htmlLang: 'pt', zona: 'brasil',   titulo: 'Brasil',   prep: 'no' },  // 'no Brasil', no 'em Brasil'
 ];
 
 // Los textos fijos de la pagina, por lengua.
@@ -164,12 +164,12 @@ const T = {
         porEsp: 'Por especialidad en', otrasZonas: 'Otros estados', otrasEsp: 'Otras especialidades en',
         enOtras: 'en otros estados', opciones: 'opciones', perfiles: 'perfiles del directorio de Neuromundi',
         pie: 'Neuromundi es la comunidad global de neurodesarrollo, neurodivergencias y afecciones neurológicas. ¿Es suyo alguno de estos perfiles? Puede reclamarlo y completarlo desde',
-        elDir: 'el directorio', enc: 'Especialistas y servicios en', h1zona: 'Neurodesarrollo y neurodivergencias en' },
+        elDir: 'el directorio', enc: 'Especialistas y servicios', h1zona: 'Neurodesarrollo y neurodivergencias' },
   pt: { directorio: 'Diretório', completo: 'Pesquisar no diretório completo',
         porEsp: 'Por especialidade em', otrasZonas: 'Outros países', otrasEsp: 'Outras especialidades em',
         enOtras: 'noutros países', opciones: 'opções', perfiles: 'perfis do diretório da Neuromundi',
         pie: 'A Neuromundi é a comunidade global de neurodesenvolvimento, neurodivergências e afeções neurológicas. Algum destes perfis é seu? Pode reclamá-lo e completá-lo a partir d',
-        elDir: 'o diretório', enc: 'Especialistas e serviços em', h1zona: 'Neurodesenvolvimento e neurodivergências em' },
+        elDir: 'o diretório', enc: 'Especialistas e serviços', h1zona: 'Neurodesenvolvimento e neurodivergências' },
 };
 
 const tiene = (arr, v) => Array.isArray(arr) && arr.includes(v);
@@ -298,6 +298,7 @@ async function main() {
 
   for (const mercado of MERCADOS) {
     const t = T[mercado.lang.slice(0, 2)] || T.es;
+    const EN = mercado.prep || 'en';   // en / em / no, segun el pais
     const fichas = await traer(mercado.pais);
     console.log(`[gen-landings] ${mercado.pais}: ${fichas.length} fichas.`);
 
@@ -336,10 +337,10 @@ async function main() {
       // --- Página de la zona ---------------------------------------------
       writeFileSync(join(dirZona, 'index.html'), pagina({
         htmlLang: mercado.htmlLang, t,
-        title: `${t.enc} ${zona.nombre} | Neuromundi`,
-        desc: `${zona.arr.length} ${t.perfiles} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre}.`,
+        title: `${t.enc} ${EN} ${zona.nombre} | Neuromundi`,
+        desc: `${zona.arr.length} ${t.perfiles} ${EN} ${zona.nombre}.`,
         canonical: `${ORIGIN}/directorio/${zona.slug}`,
-        h1: `${t.h1zona} ${zona.nombre}`,
+        h1: `${t.h1zona} ${EN} ${zona.nombre}`,
         entradilla: `${zona.arr.length} ${t.perfiles}.`,
         fichas: zona.arr.slice(0, 60),
         enlaces:
@@ -365,10 +366,10 @@ async function main() {
 
         writeFileSync(join(dirZona, `${info.slug}.html`), pagina({
           htmlLang: mercado.htmlLang, t,
-          title: `${info.nombre} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre} — ${lista.length} ${t.opciones} | Neuromundi`,
-          desc: `${lista.length} ${t.opciones}: ${info.busca} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre}. Neuromundi.`,
+          title: `${info.nombre} ${EN} ${zona.nombre} — ${lista.length} ${t.opciones} | Neuromundi`,
+          desc: `${lista.length} ${t.opciones}: ${info.busca} ${EN} ${zona.nombre}. Neuromundi.`,
           canonical: `${ORIGIN}/directorio/${zona.slug}/${info.slug}`,
-          h1: `${info.nombre} ${t.directorio === 'Diretório' ? 'em' : 'en'} ${zona.nombre}`,
+          h1: `${info.nombre} ${EN} ${zona.nombre}`,
           entradilla: `${info.busca}. ${lista.length} ${t.perfiles}.`,
           fichas: lista.slice(0, 100),
           enlaces: bloqueEnlaces(`${t.otrasEsp} ${zona.nombre}`, otrosTemas) +
