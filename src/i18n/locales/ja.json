@@ -437,7 +437,9 @@
     "conditionAria": "神経疾患で絞り込む",
     "geoNotice": "現在地を共有すると、最寄りの専門家や施設が表示されます。",
     "geoAllow": "位置情報を許可",
-    "geoLater": "あとで"
+    "geoLater": "あとで",
+    "zonasTitulo": "地域別のよくある検索",
+    "zonasVerTodo": "すべての専門分野を見る"
   },
   "card": {
     "evs": "EVS",

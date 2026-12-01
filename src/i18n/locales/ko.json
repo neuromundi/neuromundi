@@ -474,7 +474,9 @@
     "conditionAria": "신경계 질환으로 필터",
     "geoNotice": "위치를 공유하면 가장 가까운 전문가와 장소를 볼 수 있어요.",
     "geoAllow": "위치 허용",
-    "geoLater": "나중에"
+    "geoLater": "나중에",
+    "zonasTitulo": "지역별 인기 검색",
+    "zonasVerTodo": "모든 전문 분야 보기"
   },
   "card": {
     "evs": "EVS",

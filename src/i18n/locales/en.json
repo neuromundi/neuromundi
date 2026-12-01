@@ -474,7 +474,9 @@
     "conditionAria": "Filter by neurological condition",
     "geoNotice": "Share your location to see the specialists and places closest to you.",
     "geoAllow": "Allow location",
-    "geoLater": "Not now"
+    "geoLater": "Not now",
+    "zonasTitulo": "Popular searches by area",
+    "zonasVerTodo": "See all specialties in"
   },
   "card": {
     "evs": "EVS",

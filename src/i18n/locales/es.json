@@ -474,7 +474,9 @@
     "conditionAria": "Filtrar por afección neurológica",
     "geoNotice": "Comparte tu ubicación para ver a los especialistas y lugares más cercanos a ti.",
     "geoAllow": "Permitir ubicación",
-    "geoLater": "Ahora no"
+    "geoLater": "Ahora no",
+    "zonasTitulo": "Búsquedas frecuentes por zona",
+    "zonasVerTodo": "Ver todas las especialidades de"
   },
   "card": {
     "evs": "EVS",

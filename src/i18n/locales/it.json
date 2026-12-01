@@ -437,7 +437,9 @@
     "conditionAria": "Filtra per patologia neurologica",
     "geoNotice": "Condividi la tua posizione per vedere gli specialisti e i luoghi più vicini.",
     "geoAllow": "Consenti posizione",
-    "geoLater": "Non ora"
+    "geoLater": "Non ora",
+    "zonasTitulo": "Ricerche frequenti per zona",
+    "zonasVerTodo": "Vedi tutte le specialità di"
   },
   "card": {
     "evs": "EVS",

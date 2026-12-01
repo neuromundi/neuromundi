@@ -437,7 +437,9 @@
     "conditionAria": "Nach neurologischer Erkrankung filtern",
     "geoNotice": "Teile deinen Standort, um die nächstgelegenen Fachkräfte und Orte zu sehen.",
     "geoAllow": "Standort erlauben",
-    "geoLater": "Jetzt nicht"
+    "geoLater": "Jetzt nicht",
+    "zonasTitulo": "Häufige Suchen nach Gebiet",
+    "zonasVerTodo": "Alle Fachgebiete ansehen in"
   },
   "card": {
     "evs": "EVS",

@@ -437,7 +437,9 @@
     "conditionAria": "按神经系统疾病筛选",
     "geoNotice": "共享你的位置，查看离你最近的专家和场所。",
     "geoAllow": "允许定位",
-    "geoLater": "暂不"
+    "geoLater": "暂不",
+    "zonasTitulo": "按地区的常见搜索",
+    "zonasVerTodo": "查看全部专业"
   },
   "card": {
     "evs": "EVS",

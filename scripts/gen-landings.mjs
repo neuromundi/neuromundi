@@ -293,6 +293,7 @@ async function main() {
   if (!existsSync(DIST)) { console.warn('[gen-landings] No existe dist/: se omite.'); return; }
 
   const urls = [];
+  const indice = [];   // lo lee el bloque de enlaces del buscador de la SPA
   let paginas = 0;
 
   for (const mercado of MERCADOS) {
@@ -349,6 +350,10 @@ async function main() {
       }), 'utf8');
       urls.push(`${ORIGIN}/directorio/${zona.slug}`);
       paginas++;
+      indice.push({
+        zona: zona.nombre, slug: zona.slug, pais: mercado.pais, total: zona.arr.length,
+        temas: temasVivos.map(x => ({ slug: x.info.slug, nombre: x.info.nombre, n: x.lista.length })),
+      });
 
       // --- Una página por tema -------------------------------------------
       for (const { tema, info, lista } of temasVivos) {
@@ -375,6 +380,11 @@ async function main() {
       }
     }
   }
+
+  // Indice para la aplicacion: el buscador del directorio lo lee para pintar
+  // sus enlaces sin que haya que repetir aqui la lista de zonas.
+  writeFileSync(join(DIST, 'directorio-zonas.json'), JSON.stringify(indice), 'utf8');
+  console.log(`[gen-landings] dist/directorio-zonas.json con ${indice.length} zonas`);
 
   const smPath = join(DIST, 'sitemap.xml');
   if (existsSync(smPath)) {
